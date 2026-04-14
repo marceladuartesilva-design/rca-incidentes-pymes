@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCA Dashboard - PYMES 777/778 - Abril 2026</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; }
+  .header { background: linear-gradient(135deg, #1e3a5f, #0f172a); padding: 32px 40px; border-bottom: 1px solid #1e40af; }
+  .header h1 { font-size: 28px; font-weight: 700; color: #60a5fa; }
+  .header p { color: #94a3b8; margin-top: 6px; font-size: 14px; }
+  .header .meta { display: flex; gap: 24px; margin-top: 16px; }
+  .badge { background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #93c5fd; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 32px 40px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .kpi { background: #1e293b; border-radius: 12px; padding: 20px; border-left: 4px solid; }
+  .kpi.red { border-color: #ef4444; }
+  .kpi.yellow { border-color: #f59e0b; }
+  .kpi.green { border-color: #10b981; }
+  .kpi.blue { border-color: #3b82f6; }
+  .kpi .num { font-size: 36px; font-weight: 800; }
+  .kpi.red .num { color: #ef4444; }
+  .kpi.yellow .num { color: #f59e0b; }
+  .kpi.green .num { color: #10b981; }
+  .kpi.blue .num { color: #3b82f6; }
+  .kpi .label { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .section-title { font-size: 18px; font-weight: 700; color: #e2e8f0; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+  .table-wrap { background: #1e293b; border-radius: 12px; overflow: hidden; margin-bottom: 32px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #0f172a; padding: 12px 16px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; }
+  td { padding: 14px 16px; border-bottom: 1px solid #0f172a; font-size: 13px; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #263548; }
+  .pill { display: inline-block; border-radius: 20px; padding: 3px 10px; font-size: 11px; font-weight: 600; }
+  .pill.alta { background: #450a0a; color: #fca5a5; }
+  .pill.media { background: #451a03; color: #fcd34d; }
+  .pill.baja { background: #052e16; color: #86efac; }
+  .pill.abierto { background: #1e3a5f; color: #93c5fd; }
+  .pill.resuelto { background: #052e16; color: #86efac; }
+  .pill.escalado { background: #3b0764; color: #d8b4fe; }
+  .p1 { background: #450a0a; color: #fca5a5; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+  .p2 { background: #451a03; color: #fcd34d; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+  .p3 { background: #1e3a5f; color: #93c5fd; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 32px; }
+  .card { background: #1e293b; border-radius: 12px; padding: 24px; border-top: 3px solid; }
+  .card.alta { border-color: #ef4444; }
+  .card.media { border-color: #f59e0b; }
+  .card.baja { border-color: #10b981; }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card .id { font-size: 11px; background: #0f172a; border-radius: 4px; padding: 2px 8px; color: #64748b; }
+  .card .section { margin-top: 12px; }
+  .card .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; margin-bottom: 6px; }
+  .card p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .card ul { padding-left: 16px; }
+  .card ul li { font-size: 13px; color: #94a3b8; line-height: 1.8; }
+  .tickets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ticket { background: #0f172a; border: 1px solid #1e40af; border-radius: 4px; padding: 2px 8px; font-size: 11px; color: #60a5fa; font-family: monospace; }
+  .patterns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .pattern { background: #1e293b; border-radius: 10px; padding: 18px; }
+  .pattern .icon { font-size: 24px; margin-bottom: 8px; }
+  .pattern h4 { font-size: 13px; font-weight: 700; color: #e2e8f0; margin-bottom: 6px; }
+  .pattern p { font-size: 12px; color: #64748b; line-height: 1.5; }
+  .roadmap { background: #1e293b; border-radius: 12px; padding: 24px; }
+  .roadmap-item { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid #0f172a; }
+  .roadmap-item:last-child { border-bottom: none; }
+  .roadmap-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .roadmap-num.p1 { background: #450a0a; color: #fca5a5; }
+  .roadmap-num.p2 { background: #451a03; color: #fcd34d; }
+  .roadmap-num.p3 { background: #1e3a5f; color: #93c5fd; }
+  .roadmap-content h4 { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+  .roadmap-content p { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .effort { display: inline-block; margin-left: 8px; font-size: 11px; }
+  footer { text-align: center; padding: 24px; color: #334155; font-size: 12px; border-top: 1px solid #1e293b; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 Informe de Análisis de Causa Raíz (RCA)</h1>
+  <p>Producto PYMES 777 / 778 — Plataformas SIMON Web · TRONADOR · Cotizadores Pymes + Digital</p>
+  <div class="meta">
+    <span class="badge">📅 Abril 14, 2026</span>
+    <span class="badge">🎫 14 Incidentes Analizados</span>
+    <span class="badge">🔴 8 Clústeres de Solución</span>
+    <span class="badge">⚠️ 5 Tickets Abiertos</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi red">
+      <div class="num">9</div>
+      <div class="label">Tickets Abiertos / En Gestión</div>
+    </div>
+    <div class="kpi green">
+      <div class="num">5</div>
+      <div class="label">Tickets Resueltos</div>
+    </div>
+    <div class="kpi yellow">
+      <div class="num">3</div>
+      <div class="label">Soluciones Prioridad Alta (P1/P2)</div>
+    </div>
+    <div class="kpi blue">
+      <div class="num">8</div>
+      <div class="label">Clústeres de Solución Identificados</div>
+    </div>
+  </div>
+
+  <!-- Tabla resumen -->
+  <div class="section-title">📋 Resumen Ejecutivo — Tabla de Soluciones</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Clúster de Solución</th>
+          <th>Tickets</th>
+          <th>Complejidad</th>
+          <th>Abiertos</th>
+          <th>Resueltos</th>
+          <th>Prioridad</th>
+          <th>Esfuerzo Est.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>S1</strong></td>
+          <td>Validación silenciosa de teléfono en cotizador Pymes</td>
+          <td>4</td>
+          <td><span class="pill baja">Baja</span></td>
+          <td>3</td>
+          <td>1</td>
+          <td><span class="p2">P2</span></td>
+          <td>1–2 días</td>
+        </tr>
+        <tr>
+          <td><strong>S2</strong></td>
+          <td>Cálculo incorrecto de prima en endosos de modificación</td>
+          <td>3</td>
+          <td><span class="pill alta">Alta</span></td>
+          <td>1</td>
+          <td>2</td>
+          <td><span class="p1">P1</span></td>
+          <td>5–8 días</td>
+        </tr>
+        <tr>
+          <td><strong>S3</strong></td>
+          <td>Correo de aceptación de póliza no llega al tomador</td>
+          <td>2</td>
+          <td><span class="pill media">Media</span></td>
+          <td>2</td>
+          <td>0</td>
+          <td><span class="p2">P2</span></td>
+          <td>3–4 días</td>
+        </tr>
+        <tr>
+          <td><strong>S4</strong></td>
+          <td>Endoso de modificación altera fecha de vigencia</td>
+          <td>1</td>
+          <td><span class="pill alta">Alta</span></td>
+          <td>1</td>
+          <td>0</td>
+          <td><span class="p3">P3</span></td>
+          <td>4–6 días</td>
+        </tr>
+        <tr>
+          <td><strong>S5</strong></td>
+          <td>Cancelación automática incorrecta acepta pagos posteriores</td>
+          <td>1</td>
+          <td><span class="pill alta">Alta</span></td>
+          <td>1</td>
+          <td>0</td>
+          <td><span class="p1">P1</span></td>
+          <td>6–10 días</td>
+        </tr>
+        <tr>
+          <td><strong>S6</strong></td>
+          <td>Falso positivo SARLAFT bloquea emisión de póliza</td>
+          <td>1</td>
+          <td><span class="pill media">Media</span></td>
+          <td>1</td>
+          <td>0</td>
+          <td><span class="p3">P3</span></td>
+          <td>3–4 días</td>
+        </tr>
+        <tr>
+          <td><strong>S7</strong></td>
+          <td>Nombre de asegurado/beneficiario no se actualizaba ✅</td>
+          <td>1</td>
+          <td><span class="pill media">Media</span></td>
+          <td>0</td>
+          <td>1</td>
+          <td>—</td>
+          <td>Resuelto</td>
+        </tr>
+        <tr>
+          <td><strong>S8</strong></td>
+          <td>Cobertura desaparece en plan medio (no era error) ✅</td>
+          <td>1</td>
+          <td><span class="pill baja">Baja</span></td>
+          <td>0</td>
+          <td>1</td>
+          <td>—</td>
+          <td>Mejora UX</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Cards detalle -->
+  <div class="section-title">🔍 Detalle por Clúster de Solución</div>
+  <div class="cards">
+
+    <div class="card alta">
+      <h3>🔴 S2 — Cálculo Incorrecto de Prima en Endosos <span class="id">P1 · Alta</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>La fórmula <code>PRIMA_COB = (VA * TASA / 1000) * (DIAS / 360)</code> calcula sobre el valor absoluto nuevo en lugar del diferencial <strong>DELTA_VA = VA_nuevo − VA_anterior</strong>. Cuando hay disminución, el sistema cobra en lugar de devolver. Workaround actual: scripts manuales de corrección de datos en tabla <code>x2000040</code>.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Refactorizar motor de cálculo en TRONADOR (Oracle PL/SQL) para usar DELTA_VA</li>
+          <li>Regla: DELTA_VA &lt; 0 → devolución; DELTA_VA &gt; 0 → cobro adicional</li>
+          <li>Implementar suite de pruebas unitarias para todos los escenarios de endoso</li>
+          <li>Eliminar dependencia de scripts manuales como workaround</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-968366</span>
+        <span class="ticket">MDSB-968693</span>
+        <span class="ticket">MDSB-1012577</span>
+      </div>
+    </div>
+
+    <div class="card alta">
+      <h3>🔴 S5 — Cancelación Automática Acepta Pagos Posteriores <span class="id">P1 · Alta</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>El proceso de cancelación automática actualiza el estado en el módulo de cancelaciones pero <strong>no propaga el evento de bloqueo</strong> al módulo de tesorería/pagos. Acoplamiento débil entre módulos sin garantía de consistencia. Hay dinero recibido por pólizas canceladas sin mecanismo de devolución automática.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Publicar evento de dominio <code>PolizaCancelada</code> al ejecutar cancelación</li>
+          <li>Módulo de pagos debe verificar estado activo antes de aplicar cualquier pago</li>
+          <li>Alerta automática cuando se reciba pago sobre póliza cancelada</li>
+          <li>Auditar BD para identificar otros casos afectados</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-1014339</span>
+      </div>
+    </div>
+
+    <div class="card baja">
+      <h3>🟡 S1 — Validación Silenciosa de Teléfono en Cotizador <span class="id">P2 · Baja</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>El campo de teléfono requiere 10 dígitos pero <strong>no muestra mensaje de error ni indicador visual</strong> cuando está vacío. Al cotizar con NIT, la API no retorna teléfono para personas jurídicas, dejando el campo vacío sin aviso. El botón "Continuar" se deshabilita silenciosamente.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Agregar mensaje inline: "El número debe tener exactamente 10 dígitos"</li>
+          <li>Forzar estado <code>touched</code> en campos pre-cargados desde API</li>
+          <li>Tooltip en botón deshabilitado indicando campos pendientes</li>
+          <li>Test E2E para flujo con NIT sin teléfono registrado</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-1006535</span>
+        <span class="ticket">MDSB-1012792</span>
+        <span class="ticket">MDSB-1017441</span>
+        <span class="ticket">MDSB-1017494</span>
+      </div>
+    </div>
+
+    <div class="card media">
+      <h3>🟡 S3 — Correo de Aceptación No Llega al Tomador <span class="id">P2 · Media</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>El microservicio de notificación <strong>falla silenciosamente</strong> sin retornar error al frontend. No valida formato de correo (ej: caracteres especiales como asterisco). El asesor no sabe que el correo falló y no puede tomar acción. Afecta principalmente NITs con correos no estándar.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Validación de formato RFC 5322 antes de invocar el servicio</li>
+          <li>Manejo de errores explícito con alerta al asesor y opción de reenvío</li>
+          <li>Log de auditoría de envíos (enviado/fallido/rebotado) visible en plataforma</li>
+          <li>Retry automático con backoff exponencial para fallos transitorios</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-1019641</span>
+        <span class="ticket">MDSB-1020430</span>
+      </div>
+    </div>
+
+    <div class="card alta">
+      <h3>🟠 S4 — Endoso Altera Fecha de Vigencia en TRONADOR <span class="id">P3 · Alta</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>Endosos de tipo "modificación de cobertura" pueden sobreescribir la fecha de vigencia de la póliza. <strong>No existe restricción</strong> a nivel de BD o capa de servicio que impida este cambio. Los endosos subsiguientes heredan la fecha incorrecta generando descuadres en cobro de prima.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Campos de fecha de vigencia como solo lectura en endosos de modificación</li>
+          <li>Constraint en BD que rechace cambios de fecha para tipos no autorizados</li>
+          <li>Alerta de auditoría ante cambio de fecha en endoso no autorizado</li>
+          <li>Corrección inmediata de póliza 1522145251305 endosos 5, 6 y 7</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-1019118</span>
+      </div>
+    </div>
+
+    <div class="card media">
+      <h3>🟠 S6 — Falso Positivo SARLAFT Bloquea Emisión <span class="id">P3 · Media</span></h3>
+      <div class="section">
+        <div class="section-label">Causa Raíz</div>
+        <p>El servicio de validación SARLAFT consulta un <strong>caché desactualizado</strong> en lugar del estado en tiempo real. Cuando el cliente actualiza su SARLAFT, la invalidación del caché no ocurre de forma inmediata, generando falsos positivos que bloquean emisiones válidas.</p>
+      </div>
+      <div class="section">
+        <div class="section-label">Acciones Definitivas</div>
+        <ul>
+          <li>Invalidación inmediata del caché al detectar actualización del cliente</li>
+          <li>Mensaje de error específico indicando qué campo está pendiente</li>
+          <li>Endpoint de diagnóstico SARLAFT para mesa de soporte</li>
+          <li>Botón "Forzar re-validación SARLAFT" para el asesor</li>
+        </ul>
+      </div>
+      <div class="tickets">
+        <span class="ticket">MDSB-1018788</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Patrones transversales -->
+  <div class="section-title">⚡ Patrones de Deuda Técnica Identificados</div>
+  <div class="patterns">
+    <div class="pattern">
+      <div class="icon">🔇</div>
+      <h4>Validaciones sin Feedback Visual</h4>
+      <p>Los formularios bloquean el flujo sin informar al usuario la razón. Genera el mayor volumen de tickets de soporte innecesarios. Afecta S1 y S8.</p>
+    </div>
+    <div class="pattern">
+      <div class="icon">🧮</div>
+      <h4>Motor de Cálculo sin Regresión</h4>
+      <p>Correcciones parciales en TRONADOR rompen otros escenarios. Dependencia de scripts manuales insostenible. Afecta S2.</p>
+    </div>
+    <div class="pattern">
+      <div class="icon">🔄</div>
+      <h4>Desincronización entre Módulos</h4>
+      <p>Módulos de TRONADOR (cancelaciones, pagos, vigencias) no sincronizan estado en tiempo real. Afecta S4 y S5.</p>
+    </div>
+    <div class="pattern">
+      <div class="icon">📭</div>
+      <h4>Notificaciones sin Observabilidad</h4>
+      <p>Fallos de envío de correo silenciosos sin log ni alerta al asesor. El usuario no puede tomar acción correctiva. Afecta S3.</p>
+    </div>
+    <div class="pattern">
+      <div class="icon">⏱️</div>
+      <h4>Caché sin Invalidación Inmediata</h4>
+      <p>Estado desactualizado en validaciones críticas genera falsos positivos que bloquean operaciones válidas. Afecta S6.</p>
+    </div>
+    <div class="pattern">
+      <div class="icon">📋</div>
+      <h4>Reglas de Negocio sin Cobertura Total</h4>
+      <p>Reglas creadas para productos específicos no se extienden a nuevos productos al momento de su implementación. Afecta S7.</p>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="section-title">🗺️ Roadmap de Resolución Recomendado</div>
+  <div class="roadmap">
+    <div class="roadmap-item">
+      <div class="roadmap-num p1">P1</div>
+      <div class="roadmap-content">
+        <h4>S2 — Refactorizar motor de cálculo de prima en TRONADOR <span class="effort pill alta">5–8 días</span></h4>
+        <p>Impacto financiero directo. Cada caso requiere intervención manual de desarrollo. Riesgo operativo alto.</p>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num p1">P1</div>
+      <div class="roadmap-content">
+        <h4>S5 — Sincronización de cancelaciones con módulo de pagos <span class="effort pill alta">6–10 días</span></h4>
+        <p>Riesgo financiero y regulatorio. Hay dinero recibido por pólizas canceladas sin mecanismo de devolución.</p>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num p2">P2</div>
+      <div class="roadmap-content">
+        <h4>S1 — Feedback visual en validación de teléfono <span class="effort pill baja">1–2 días</span></h4>
+        <p>Mayor volumen de tickets. Solución de bajo esfuerzo y alto retorno. Elimina escalamientos innecesarios.</p>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num p2">P2</div>
+      <div class="roadmap-content">
+        <h4>S3 — Observabilidad y manejo de errores en notificaciones <span class="effort pill media">3–4 días</span></h4>
+        <p>Bloquea emisiones. Impacto directo en conversión de cotizaciones a pólizas emitidas.</p>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num p3">P3</div>
+      <div class="roadmap-content">
+        <h4>S4 — Restricción de campos de vigencia en endosos <span class="effort pill alta">4–6 días</span></h4>
+        <p>Impacto en cobro de prima. Requiere análisis profundo de tipos de endoso en TRONADOR.</p>
+      </div>
+    </div>
+    <div class="roadmap-item">
+      <div class="roadmap-num p3">P3</div>
+      <div class="roadmap-content">
+        <h4>S6 — Invalidación de caché SARLAFT <span class="effort pill media">3–4 días</span></h4>
+        <p>Bloquea emisiones puntuales. Afecta experiencia del asesor y tasa de conversión.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Informe RCA — Producto PYMES 777/778 · Seguros Bolívar · Generado el 14 de Abril de 2026
+</footer>
+
+</body>
+</html>
